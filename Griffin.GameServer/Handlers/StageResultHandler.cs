@@ -25,7 +25,6 @@ namespace Griffin.GameServer.Handlers
         IEndlessTowerService endlessTower,
         IRouge2Service rouge2,
         IEventTaskService eventTasks,
-        IPlayerLevelService playerLevel,
         ISystemUnlockService systemUnlocks) : StageResultHandlerBase
     {
         /// <summary>
@@ -331,7 +330,7 @@ namespace Griffin.GameServer.Handlers
                 if (FreshStartOptions.IsEnabled)
                 {
                     if (stage.Exp > 0)
-                        playerLevel.AddExp(uid, stage.Exp, push);
+                        rewardService.Grant(uid, 200u, checked((int)stage.Exp), push);
 
                     IReadOnlyList<uint> newUnlocks = systemUnlocks.NewlyUnlocked(uid, unlocksBefore);
                     if (newUnlocks.Count > 0)

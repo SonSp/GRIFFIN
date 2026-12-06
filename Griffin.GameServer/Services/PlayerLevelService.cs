@@ -13,13 +13,12 @@ public interface IPlayerLevelService : IGameService
     uint GetGunLevelCap(uint uid);
     uint GetWeaponLevelCap(uint uid);
     void EnsureInitialized(uint uid);
-    bool AddExp(uint uid, uint amount, List<IMessage> messages);
+    bool AddExp(uint uid, uint amount, List<IMessage> messages, out List<(uint ItemId, uint Count)> upgradeRewards);
 }
 
 public sealed class PlayerLevelService(
     IAccountStateService accountState,
-    ITableService tableService,
-    IRewardService rewardService) : IPlayerLevelService
+    ITableService tableService) : IPlayerLevelService
 {
     private const string LevelKey = "player.level";
     private const string ExpKey = "player.exp";
@@ -76,8 +75,9 @@ public sealed class PlayerLevelService(
         return Levels().TryGetValue(lv, out PlayerLevelData? row) && row.WeaponLevel > 0 ? row.WeaponLevel : lv;
     }
 
-    public bool AddExp(uint uid, uint amount, List<IMessage> messages)
+    public bool AddExp(uint uid, uint amount, List<IMessage> messages, out List<(uint ItemId, uint Count)> upgradeRewards)
     {
+        upgradeRewards = [];
         if (!FreshStartOptions.IsEnabled || amount == 0)
             return false;
 
@@ -110,7 +110,7 @@ public sealed class PlayerLevelService(
                 foreach ((uint itemId, uint count) in nextRow.UpgradeReward)
                 {
                     if (count > 0)
-                        rewardService.Grant(uid, itemId, checked((int)count), messages);
+                        upgradeRewards.Add((itemId, count));
                 }
             }
 

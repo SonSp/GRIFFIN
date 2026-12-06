@@ -750,10 +750,28 @@ namespace Griffin.GameServer.Handlers
             // Accessory / weapon skins that an older server put in the bag as plain items (type 61 / 60) are registered the same way.
             HashSet<uint> modSkinIds = tableService.GetTable<WeaponModSkinData>().Select(row => row.Id).ToHashSet();
             HashSet<uint> weaponSkinIds = tableService.GetTable<WeaponSkinData>().Select(row => row.Id).ToHashSet();
-            if (FreshStartOptions.IsEnabled && scIndex.Indices.TryGetValue(12u, out Griffin.Common.Proto.Index? avatarIndex))
+            if (FreshStartOptions.IsEnabled)
             {
-                avatarIndex.Details.Clear();
-                avatarIndex.Details[21999u] = true;
+                if (scIndex.Indices.TryGetValue(12u, out Griffin.Common.Proto.Index? avatarIndex))
+                {
+                    avatarIndex.Details.Clear();
+                    avatarIndex.Details[21999u] = true;
+                }
+                if (scIndex.Indices.TryGetValue(36u, out Griffin.Common.Proto.Index? medalIndex))
+                {
+                    medalIndex.Details.Clear();
+                    medalIndex.Details[22001u] = true;
+                }
+                if (scIndex.Indices.TryGetValue(39u, out Griffin.Common.Proto.Index? frameIndex))
+                {
+                    frameIndex.Details.Clear();
+                    frameIndex.Details[24001u] = true;
+                }
+                if (scIndex.Indices.TryGetValue(40u, out Griffin.Common.Proto.Index? titleIndex))
+                {
+                    titleIndex.Details.Clear();
+                    titleIndex.Details[25001u] = true;
+                }
             }
 
             foreach (ItemEntity item in inventoryService.GetPlayerInventory<ItemEntity>(connection.Account.Uid))

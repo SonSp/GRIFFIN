@@ -41,9 +41,11 @@ namespace Griffin.GameServer.Services
         IStaminaService staminaService,
         IWeaponModService weaponModService,
         IAccountStateService accountState,
-        ICostumePartService costumePartService) : IRewardService
+        ICostumePartService costumePartService,
+        IPlayerLevelService playerLevel) : IRewardService
     {
         private const uint StaminaItemId = 101;
+        private const uint CommanderExpItemId = 200;
 
         public GrantResult Grant(uint accountUid, uint itemId, int count, List<IMessage> messages)
         {
@@ -156,6 +158,14 @@ namespace Griffin.GameServer.Services
                     ItemId = StaminaItemId,
                     Resource = new StaminaTypeResource { Value = stamina.Value, RefreshTime = stamina.RefreshTime },
                 });
+                return new GrantResult(true);
+            }
+
+            if (FreshStartOptions.IsEnabled && itemId == CommanderExpItemId)
+            {
+                playerLevel.AddExp(accountUid, checked((uint)count), messages, out List<(uint ItemId, uint Count)> upgradeRewards);
+                foreach ((uint rewardId, uint rewardCount) in upgradeRewards)
+                    GrantCore(accountUid, rewardId, checked((int)rewardCount), messages);
                 return new GrantResult(true);
             }
 
