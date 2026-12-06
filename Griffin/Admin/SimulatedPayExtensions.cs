@@ -123,6 +123,12 @@ public static class SimulatedPayExtensions
                     History = new StoreHistory { Count = nextBought, Total = limit }
                 });
                 PurchaseFeedback.Add(push, granted);
+                push.Add(new SC_StoreBuy
+                {
+                    Code = MANKAOBLPBJ.Types.Code.Normal,
+                    GoodsId = good.Id,
+                    PriceType = 0,
+                });
             }
         }
 

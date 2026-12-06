@@ -23,7 +23,8 @@ namespace Griffin.GameServer.Handlers
         IStaminaService staminaService,
         IPlayerLevelService playerLevel,
         IMonthCardService monthCards,
-        IRewardService rewardService
+        IRewardService rewardService,
+        IGunService gunService
         ) : LoginHandlerBase
     {
         public override void HandleLogin(CS_Login req, Connection connection)
@@ -59,7 +60,7 @@ namespace Griffin.GameServer.Handlers
                     int initLv = (int)FreshStartOptions.InitialLevel;
                     foreach (GunData g in gunData.Where(gun => starterIds.Contains(gun.Id)))
                     {
-                        inventoryService.Add<GunEntity>(account.Uid, GunService.CreateDefault(g, level: initLv));
+                        inventoryService.Add<GunEntity>(account.Uid, GunService.CreateDefault(g, level: initLv, grade: 0));
                     }
                 }
                 else
@@ -76,7 +77,25 @@ namespace Griffin.GameServer.Handlers
 
             bool fresh = FreshStartOptions.IsEnabled;
             if (fresh)
+            {
                 playerLevel.EnsureInitialized(account.Uid);
+                if (accountState.Get<bool?>(account.Uid, "fresh.starter-grade-reset.v1") != true)
+                {
+                    HashSet<uint> starterIds = FreshStartOptions.InitialGunIds.ToHashSet();
+                    bool changed = false;
+                    foreach (GunEntity g in gunService.GetPlayerGuns(account.Uid))
+                    {
+                        if (starterIds.Contains(g.GunId) && g.Grade == 6)
+                        {
+                            g.Grade = 0;
+                            changed = true;
+                        }
+                    }
+                    if (changed)
+                        gunService.Save();
+                    accountState.Set<bool?>(account.Uid, "fresh.starter-grade-reset.v1", true);
+                }
+            }
             uint commanderLevel = fresh ? playerLevel.GetLevel(account.Uid) : 60u;
             uint commanderExp = fresh ? playerLevel.GetExp(account.Uid) : 0u;
 
