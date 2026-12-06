@@ -777,6 +777,10 @@ namespace Griffin.GameServer.Handlers
                     titleIndex37.Details.Clear();
                     titleIndex37.Details[25001u] = true;
                 }
+                if (scIndex.Indices.TryGetValue(181u, out Griffin.Common.Proto.Index? modChipIndex))
+                    modChipIndex.Details.Clear();
+                if (scIndex.Indices.TryGetValue(201u, out Griffin.Common.Proto.Index? idx201))
+                    idx201.Details.Clear();
             }
 
             foreach (ItemEntity item in inventoryService.GetPlayerInventory<ItemEntity>(connection.Account.Uid))
