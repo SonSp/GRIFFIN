@@ -87,9 +87,12 @@ namespace Griffin.GameServer.Services
             // 3056 (43001, default command room) has no character/costume requirement; rows with GunId (col 12) unlock when that character is owned,
             // and rows with ClothesId (col 15) unlock when that skin is owned.
             HashSet<uint> ownedCostumes = inventoryService.GetPlayerInventory<CostumeEntity>(uid).Select(c => c.CostumeId).ToHashSet();
+            bool fresh = FreshStartOptions.IsEnabled;
             foreach (CommandBackgroundData background in tableService.GetTable<CommandBackgroundData>())
             {
                 if (background.Args == 0)
+                    continue;
+                if (fresh && background.GunId == 0 && background.ClothesId == 0 && background.Id != 1001)
                     continue;
                 if (background.GunId != 0 && !owned.ContainsKey(background.GunId))
                     continue;
