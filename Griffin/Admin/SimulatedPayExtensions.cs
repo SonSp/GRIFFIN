@@ -114,8 +114,14 @@ public static class SimulatedPayExtensions
 
             if (granted.Count > 0)
             {
-                purchases[good.Id] = bought + 1;
+                uint nextBought = bought + 1;
+                purchases[good.Id] = nextBought;
                 accountState.Set(uid, PurchasesKey, purchases);
+                push.Add(new SC_StoreHistoryUp
+                {
+                    Id = good.Id,
+                    History = new StoreHistory { Count = nextBought, Total = limit }
+                });
                 PurchaseFeedback.Add(push, granted);
             }
         }

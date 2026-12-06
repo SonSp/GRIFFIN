@@ -44,9 +44,9 @@ public sealed class SystemUnlockService(
             return stageConds;
 
         var map = AchievementConditions.Stages.ToDictionary(x => x.Id, x => x.Stages);
-        // UnlockDetailData conditions missing from AchievementConditions.Stages:
+        // UnlockDetailData conditions missing or overridden:
         // 29101 = complete story 2-2 (10202) -> unlocks Battlepass (29101..29104)
-        map.TryAdd(29101, [10202u]);
+        map[29101] = [10202u];
         return stageConds = map;
     }
 

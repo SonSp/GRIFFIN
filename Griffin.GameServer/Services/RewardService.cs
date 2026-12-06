@@ -42,7 +42,8 @@ namespace Griffin.GameServer.Services
         IWeaponModService weaponModService,
         IAccountStateService accountState,
         ICostumePartService costumePartService,
-        IPlayerLevelService playerLevel) : IRewardService
+        IPlayerLevelService playerLevel,
+        IMonthCardService monthCards) : IRewardService
     {
         private const uint StaminaItemId = 101;
         private const uint CommanderExpItemId = 200;
@@ -166,6 +167,19 @@ namespace Griffin.GameServer.Services
                 playerLevel.AddExp(accountUid, checked((uint)count), messages, out List<(uint ItemId, uint Count)> upgradeRewards);
                 foreach ((uint rewardId, uint rewardCount) in upgradeRewards)
                     GrantCore(accountUid, rewardId, checked((int)rewardCount), messages);
+                return new GrantResult(true);
+            }
+
+            if (tableService.GetTable<MonthCardData>().FirstOrDefault(m => m.Id == itemId) is { } monthCard)
+            {
+                long nowSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                for (int i = 0; i < count; i++)
+                {
+                    monthCards.Activate(accountUid, monthCard, nowSeconds, out List<(uint ItemId, uint Count)> immediate, out MonthCards protoCard);
+                    foreach ((uint rewardId, uint rewardCount) in immediate)
+                        GrantCore(accountUid, rewardId, checked((int)rewardCount), messages);
+                    messages.Add(new SC_MonthCardsUpdate { ItemId = itemId, Card = protoCard });
+                }
                 return new GrantResult(true);
             }
 

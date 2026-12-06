@@ -21,7 +21,9 @@ namespace Griffin.GameServer.Handlers
         IAccountStateService accountState,
         IProvisioningService provisioning,
         IStaminaService staminaService,
-        IPlayerLevelService playerLevel
+        IPlayerLevelService playerLevel,
+        IMonthCardService monthCards,
+        IRewardService rewardService
         ) : LoginHandlerBase
     {
         public override void HandleLogin(CS_Login req, Connection connection)
@@ -636,6 +638,15 @@ namespace Griffin.GameServer.Handlers
             resourceService.SeedMissing(
                 account.Uid,
                 scResource.Res.ResourceEx.Select((amount, itemId) => new KeyValuePair<uint, int>((uint)itemId, amount)));
+
+            List<(uint ItemId, uint Count)> monthCardDaily = monthCards.ApplyOnLogin(
+                account.Uid,
+                endgame_acc_scLogin.User,
+                scResource.Res,
+                connection.GameClockSeconds());
+            foreach ((uint itemId, uint count) in monthCardDaily)
+                rewardService.Grant(account.Uid, itemId, checked((int)count), []);
+
             resourceService.ApplyTo(account.Uid, scResource.Res);
 
             SC_Sync scSync = new SC_Sync()
