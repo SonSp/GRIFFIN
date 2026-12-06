@@ -42,9 +42,17 @@ namespace Griffin.SDKServer.Controllers
         }
 
         [HttpPost("{*catchAll}")]
-        public IResult CatchAllPost(string catchAll)
+        public async Task<IResult> CatchAllPost(string catchAll)
         {
             Log.Information($"HttpPost: {catchAll}");
+            if (catchAll.Contains("order", StringComparison.OrdinalIgnoreCase) ||
+                catchAll.Contains("pay", StringComparison.OrdinalIgnoreCase))
+            {
+                using var reader = new System.IO.StreamReader(Request.Body, System.Text.Encoding.UTF8);
+                string body = await reader.ReadToEndAsync();
+                Log.Information("PayCapture path={Path} query={Query} contentType={ContentType} body={Body}",
+                    catchAll, Request.QueryString.Value, Request.ContentType, body);
+            }
             return Results.Empty;
         }
     }
