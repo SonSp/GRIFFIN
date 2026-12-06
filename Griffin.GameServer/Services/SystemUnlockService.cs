@@ -38,8 +38,17 @@ public sealed class SystemUnlockService(
     private Dictionary<uint, uint> LevelConditions() =>
         levelConds ??= AchievementConditions.Levels.ToDictionary(x => x.Id, x => x.Level);
 
-    private Dictionary<uint, uint[]> StageConditions() =>
-        stageConds ??= AchievementConditions.Stages.ToDictionary(x => x.Id, x => x.Stages);
+    private Dictionary<uint, uint[]> StageConditions()
+    {
+        if (stageConds is not null)
+            return stageConds;
+
+        var map = AchievementConditions.Stages.ToDictionary(x => x.Id, x => x.Stages);
+        // UnlockDetailData conditions missing from AchievementConditions.Stages:
+        // 29101 = complete story 2-2 (10202) -> unlocks Battlepass (29101..29104)
+        map.TryAdd(29101, [10202u]);
+        return stageConds = map;
+    }
 
     public HashSet<uint> UnlockedSet(uint uid)
     {

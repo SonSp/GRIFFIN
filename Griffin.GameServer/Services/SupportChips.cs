@@ -39,6 +39,9 @@ namespace Griffin.GameServer.Services
 
         public static List<ChipState> Chips(ITableService tables, IAccountStateService state, uint uid)
         {
+            if (FreshStartOptions.IsEnabled)
+                return state.Get<List<ChipState>>(uid, ChipsKey) ?? [];
+
             List<ChipState>? chips = state.Get<List<ChipState>>(uid, ChipsKey);
             // the copies are given once: afterwards breaking and decomposing remove chips for good
             if (chips is { Count: > 0 } && state.Get<bool?>(uid, CopiesFlagKey) == true)

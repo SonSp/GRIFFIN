@@ -22,8 +22,9 @@ namespace Griffin.GameServer.Handlers
             // The opening presentation group otherwise leaves new accounts inside the same
             // onboarding path that the server cannot complete reliably.
             info.BPKHDANAJGF.IGIIGDJOPFH[3913] = true;
+            bool skipLegacyPpt = FreshStartOptions.IsEnabled;
             foreach (uint group in new uint[] { 1032, 2601, 41109 })
-                info.BPKHDANAJGF.IGIIGDJOPFH[group] = false;
+                info.BPKHDANAJGF.IGIIGDJOPFH[group] = skipLegacyPpt;
 
             if (connection.Account is not null)
                 foreach (uint group in accountState.Get<List<uint>>(connection.Account.Uid, StateKey) ?? [])

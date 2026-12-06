@@ -750,6 +750,12 @@ namespace Griffin.GameServer.Handlers
             // Accessory / weapon skins that an older server put in the bag as plain items (type 61 / 60) are registered the same way.
             HashSet<uint> modSkinIds = tableService.GetTable<WeaponModSkinData>().Select(row => row.Id).ToHashSet();
             HashSet<uint> weaponSkinIds = tableService.GetTable<WeaponSkinData>().Select(row => row.Id).ToHashSet();
+            if (FreshStartOptions.IsEnabled && scIndex.Indices.TryGetValue(12u, out Griffin.Common.Proto.Index? avatarIndex))
+            {
+                avatarIndex.Details.Clear();
+                avatarIndex.Details[21999u] = true;
+            }
+
             foreach (ItemEntity item in inventoryService.GetPlayerInventory<ItemEntity>(connection.Account.Uid))
             {
                 if (item.Count <= 0)
