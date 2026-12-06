@@ -35,8 +35,30 @@ public sealed class SystemUnlockService(
     private Dictionary<uint, uint>? levelConds;
     private Dictionary<uint, uint[]>? stageConds;
 
-    private Dictionary<uint, uint> LevelConditions() =>
-        levelConds ??= AchievementConditions.Levels.ToDictionary(x => x.Id, x => x.Level);
+    private Dictionary<uint, uint> LevelConditions()
+    {
+        if (levelConds is not null)
+            return levelConds;
+
+        var map = AchievementConditions.Levels.ToDictionary(x => x.Id, x => x.Level);
+        // Latest client 1214807 UnlockDetailData level requirements:
+        map[11015] = 45;
+        map[11020] = 30;
+        map[11806] = 50;
+        map[12007] = 23;
+        map[33006] = 45;
+        map[34001] = 45;
+        map[35001] = 25;
+        map[35002] = 25;
+        map[35003] = 25;
+        map[37001] = 25;
+        map[38001] = 16;
+        map[38003] = 16;
+        map[39001] = 25;
+        map[39003] = 55;
+        map[39004] = 55;
+        return levelConds = map;
+    }
 
     private Dictionary<uint, uint[]> StageConditions()
     {
@@ -44,9 +66,27 @@ public sealed class SystemUnlockService(
             return stageConds;
 
         var map = AchievementConditions.Stages.ToDictionary(x => x.Id, x => x.Stages);
-        // UnlockDetailData conditions missing or overridden:
-        // 29101 = complete story 2-2 (10202) -> unlocks Battlepass (29101..29104)
-        map[29101] = [10202u];
+        // Latest client 1214807 UnlockDetailData stage requirements:
+        map[11014] = [10610u];              // 6-10
+        map[11019] = [10305u];              // 3-5
+        map[11104] = [10110u];              // 1-8
+        map[11105] = [10205u];              // 2-5
+        map[11106] = [10301u];              // 3-1
+        map[24000] = [10201u];              // 2-1
+        map[24001] = [10107u];              // 1-5 (考核目标)
+        map[24002] = [10201u];              // 2-1
+        map[24003] = [10184u];              // SL-1-2
+        map[26001] = [10201u];              // 2-1
+        map[26002] = [10201u];              // 2-1
+        map[26003] = [10110u];              // 1-8
+        map[29002] = [10201u];              // 2-1
+        map[29003] = [10201u];              // 2-1
+        map[29101] = [10202u];              // 2-2 (远航巡录)
+        map[29102] = [10107u];              // 1-5 (人形武器 12003 & 礼包推送 41001)
+        map[30001] = [10110u];              // 1-8
+        map[31001] = [10101u, 10102u, 10103u]; // 1-1
+        map[40001] = [10110u];              // 1-8
+        map[43001] = [10110u];              // 1-8
         return stageConds = map;
     }
 
